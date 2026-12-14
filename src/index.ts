@@ -21,6 +21,19 @@ const conclusionInput = document.getElementById("conclusion") as HTMLInputElemen
 attachKeyboardShortcuts(premisesInput);
 attachKeyboardShortcuts(conclusionInput);
 
+export function claimConclusion(): string | undefined {
+    return conclusionInput.value.trim() === "" ? undefined : conclusionInput.value;
+}
+
+function syncRootConclusion() {
+    if (!appState.derivation) return;
+    appState.derivation.conclusion = claimConclusion();
+    renderTree(document.getElementById("canvas")!);
+}
+
+conclusionInput.addEventListener("input", syncRootConclusion);
+conclusionInput.addEventListener("change", syncRootConclusion);
+
 appState.derivation = null;
 appState.selectedNode = null;
 
@@ -48,6 +61,7 @@ const setResult = (status: string, detail: string, kind: "ok" | "err" | "warn" |
 
 document.getElementById("undoBtn")!.onclick = () => {
     if (!appState.undo()) return;
+    syncRootConclusion();
     renderTree(document.getElementById("canvas")!);
 };
 
@@ -104,6 +118,7 @@ document.getElementById("clearTreeBtn")!.onclick = () => {
 document.getElementById("clearInputBtn")!.onclick = () => {
     premisesInput.value = "";
     conclusionInput.value = "";
+    syncRootConclusion();
     setResult("No validation yet", "Build a proof-tree, then press Validate to check it.", "ghost");
 };
 
