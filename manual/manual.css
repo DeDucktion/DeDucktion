@@ -613,6 +613,7 @@ section > p {
 .stepper-bar {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 14px;
     margin-top: 12px;
     font-family: var(--sans);
