@@ -279,7 +279,7 @@ h3 {
 .side-toc {
     position: fixed;
     top: 90px;
-    left: 20px;
+    right: 20px;
     width: 200px;
     padding: 14px 16px;
     background: var(--bg-glass);
@@ -289,7 +289,7 @@ h3 {
     font-size: 0.82rem;
     line-height: 1.5;
     opacity: 0;
-    transform: translateX(-8px);
+    transform: translateX(8px);
     pointer-events: none;
     transition:
         opacity 0.25s ease,
@@ -305,10 +305,19 @@ h3 {
     pointer-events: auto;
 }
 
-/* only on screens wide enough that it doesn't cover the text */
+/* only on screens wide enough to give it a column of its own */
 @media (max-width: 1400px) {
     .side-toc {
         display: none;
+    }
+}
+
+/* keep the text clear of the side TOC: both page margins stay at least the
+   TOC's width + offset (200px + 20px), so the column narrows instead of
+   shifting and remains centered on the whole page */
+@media (min-width: 1401px) {
+    .page {
+        max-width: min(var(--measure), calc(100% - 2 * 220px));
     }
 }
 
@@ -364,7 +373,6 @@ section > p {
 /*  Environments (Definition / Example / Remark)  */
 .env {
     border: 1px solid var(--border-glass);
-    border-left: 3px solid var(--accent);
     border-radius: 10px;
     background: var(--bg-glass);
     padding: 16px 20px;
@@ -398,11 +406,7 @@ section > p {
     margin-bottom: 0.35em;
 }
 
-.env-ex {
-    border-left-color: var(--bg-tree-line);
-}
 .env-rem {
-    border-left-color: var(--text-muted);
     background: var(--bg-soft);
 }
 
@@ -609,6 +613,7 @@ section > p {
 .stepper-bar {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 14px;
     margin-top: 12px;
     font-family: var(--sans);
