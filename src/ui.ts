@@ -1,7 +1,7 @@
 import { parse_derivation } from "engine";
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import { appState, rule_map, rules } from ".";
+import { appState, claimConclusion, rule_map, rules } from ".";
 import type { Derivation } from "./state";
 import { findPath } from "./state";
 import { centerTreePreserveScale, getTransform, setTransform } from "./zoom";
@@ -89,6 +89,7 @@ export function renderRuleList(container: HTMLElement) {
 
             const newNode = appState.createNode(rule.id, rule.arity);
             if (!target) {
+                newNode.conclusion = claimConclusion();
                 appState.derivation = newNode;
                 appState.selectedNode = newNode;
             } else {
