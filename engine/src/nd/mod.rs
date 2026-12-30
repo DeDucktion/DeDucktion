@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::derivation::{GenericDerivation, RawDerivation};
 use crate::export::{self, Export};
-use crate::nd::rules::Rule;
+use crate::nd::rules::{Premise, Rule};
 use crate::prop::formula::Formula;
 use crate::prop::parser::settings::ParsingSettings;
 
@@ -109,33 +109,52 @@ impl Derivation {
             return None;
         }
 
-        // check syntactic validity of rule
-        let mut bindings = HashMap::new();
-        if !rule.conclusion.matches(&conclusion.formula, &mut bindings) {
-            return None;
-        }
-        for (premise, premise_rule) in premises.iter().zip(rule.premises.iter()) {
-            if !premise_rule
-                .pattern
-                .matches(&premise.conclusion.formula, &mut bindings)
-            {
+        orderings(&rule.premises).iter().find_map(|premise_rules| {
+            // check syntactic validity of rule
+            let mut bindings = HashMap::new();
+            if !rule.conclusion.matches(&conclusion.formula, &mut bindings) {
                 return None;
             }
-        }
-
-        // check subproofs
-        for (premise, premise_rule) in premises.iter().zip(rule.premises.iter()) {
-            let mut extended_local_context = local_context.clone();
-            for assumption in &premise_rule.assumptions {
-                let assumption = assumption.clone().substitute(&bindings)?;
-                extended_local_context.insert(assumption);
+            for (premise, premise_rule) in premises.iter().zip(premise_rules) {
+                if !premise_rule
+                    .pattern
+                    .matches(&premise.conclusion.formula, &mut bindings)
+                {
+                    return None;
+                }
             }
 
-            premise.check(rules, global_context, &extended_local_context)?;
-        }
+            // check subproofs
+            for (premise, premise_rule) in premises.iter().zip(premise_rules) {
+                let mut extended_local_context = local_context.clone();
+                for assumption in &premise_rule.assumptions {
+                    let assumption = assumption.clone().substitute(&bindings)?;
+                    extended_local_context.insert(assumption);
+                }
 
-        Some(())
+                premise.check(rules, global_context, &extended_local_context)?;
+            }
+
+            Some(())
+        })
     }
+}
+
+fn orderings(premises: &[Premise]) -> Vec<Vec<Premise>> {
+    if premises.is_empty() {
+        return vec![vec![]];
+    }
+
+    (0..premises.len())
+        .flat_map(|i| {
+            let mut rest = premises.to_vec();
+            let first = rest.remove(i);
+            orderings(&rest).into_iter().map(move |mut ordering| {
+                ordering.insert(0, first.clone());
+                ordering
+            })
+        })
+        .collect()
 }
 
 /// A judgement in an ND derivation is essentially just a formula of [prop].
